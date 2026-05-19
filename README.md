@@ -330,8 +330,4 @@ logs/
 | Real simulator transcripts | Included under `logs/` |
 | Real functional coverage summaries | Included in logs and `reports/regression_results.json` |
 | Debugged simulator failure story | Included in `docs/debug_story_burst_read_seed1.md` |
-| UCDB coverage database/report | Not claimed |
-| 20-seed regression | Not claimed |
-| Coverage closure/signoff | Not claimed |
-
 ---
