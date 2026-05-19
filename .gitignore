@@ -4,7 +4,6 @@ simv
 simv.daidir/
 csrc/
 *.key
-*.log
 *.vpd
 *.vcd
 *.fsdb
@@ -19,12 +18,15 @@ cov_work/
 urgReport/
 coverage/
 
+# Keep real published evidence logs
+!logs/
+!logs/*.log
+
 # Generated reports
-reports/regression_results.json
+!reports/regression_results.json
 !reports/regression_results.template.json
 
-# Questa/ModelSim
-transcript
+# Questa/ModelSim transcript
 vsim.wlf
 modelsim.ini
 

@@ -1,0 +1,117 @@
+{
+  "data_source": "simulator",
+  "simulator": "Siemens Questa 2025.2 on EDA Playground",
+  "uvm_version": "UVM 1.2",
+  "seed": 1,
+  "status": "seed1_regression_completed",
+  "results": {
+    "base_test": {
+      "status": "PASS",
+      "seed": 1,
+      "uvm_errors": 0,
+      "uvm_fatals": 0,
+      "write_cg": 38.7,
+      "read_cg": 42.4,
+      "strobe_cg": 14.3,
+      "write_transactions": 1,
+      "read_transactions": 1,
+      "matching_beats": 1,
+      "mismatched_beats": 0,
+      "log": "logs/base_test_seed1_questa.log"
+    },
+    "burst_write_test": {
+      "status": "PASS",
+      "seed": 1,
+      "uvm_errors": 0,
+      "uvm_fatals": 0,
+      "write_cg": 49.4,
+      "read_cg": 54.9,
+      "strobe_cg": 14.3,
+      "write_transactions": 3,
+      "read_transactions": 3,
+      "matching_beats": 25,
+      "mismatched_beats": 0,
+      "log": "logs/burst_write_test_seed1_questa.log"
+    },
+    "burst_read_test": {
+      "status": "PASS",
+      "seed": 1,
+      "uvm_errors": 0,
+      "uvm_fatals": 0,
+      "write_cg": 53.6,
+      "read_cg": 71.5,
+      "strobe_cg": 14.3,
+      "write_transactions": 2,
+      "read_transactions": 5,
+      "matching_beats": 30,
+      "mismatched_beats": 0,
+      "log": "logs/burst_read_test_seed1_questa.log",
+      "failed_log": "logs/burst_read_test_seed1_questa_FAIL.log",
+      "status_note": "PASS after driver timing debug fix"
+    },
+    "random_stress_test": {
+      "status": "PASS",
+      "seed": 1,
+      "uvm_errors": 0,
+      "uvm_fatals": 0,
+      "write_cg": 75.6,
+      "read_cg": 82.6,
+      "strobe_cg": 14.3,
+      "write_transactions": 82,
+      "read_transactions": 102,
+      "matching_beats": 724,
+      "mismatched_beats": 0,
+      "log": "logs/random_stress_test_seed1_questa.log"
+    }
+  },
+  "coverage": [
+    {
+      "name": "base_test \u2014 Write CG",
+      "pct": 38.7
+    },
+    {
+      "name": "base_test \u2014 Read CG",
+      "pct": 42.4
+    },
+    {
+      "name": "base_test \u2014 Strobe CG",
+      "pct": 14.3
+    },
+    {
+      "name": "burst_write_test \u2014 Write CG",
+      "pct": 49.4
+    },
+    {
+      "name": "burst_write_test \u2014 Read CG",
+      "pct": 54.9
+    },
+    {
+      "name": "burst_read_test \u2014 Write CG",
+      "pct": 53.6
+    },
+    {
+      "name": "burst_read_test \u2014 Read CG",
+      "pct": 71.5
+    },
+    {
+      "name": "random_stress_test \u2014 Write CG",
+      "pct": 75.6
+    },
+    {
+      "name": "random_stress_test \u2014 Read CG",
+      "pct": 82.6
+    },
+    {
+      "name": "random_stress_test \u2014 Strobe CG",
+      "pct": 14.3
+    }
+  ],
+  "debug_story": {
+    "test": "burst_read_test",
+    "seed": 1,
+    "failure": "Initial run showed scoreboard mismatch during burst readback at address 0x00000100.",
+    "fix": "Updated race-prone write data driving in the master driver so write data is stable before the DUT sampling edge.",
+    "verification": "Reran burst_read_test with seed 1 and confirmed zero mismatched beats, zero UVM errors, and zero UVM fatals."
+  },
+  "notes": "Results were copied from real Siemens Questa 2025.2 simulations run on EDA Playground using seed 1. No UCDB coverage database is claimed."
+}
