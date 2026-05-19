@@ -1,0 +1,48 @@
+# Simulator work directories
+work/
+simv
+simv.daidir/
+csrc/
+*.key
+*.log
+*.vpd
+*.vcd
+*.fsdb
+*.shm/
+xcelium.d/
+INCA_libs/
+
+# Coverage databases
+*.vdb/
+*.ucdb
+cov_work/
+urgReport/
+coverage/
+
+# Generated reports
+reports/regression_results.json
+!reports/regression_results.template.json
+
+# Questa/ModelSim
+transcript
+vsim.wlf
+modelsim.ini
+
+# VCS
+AN.DB/
+64/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.swp
+*.swo

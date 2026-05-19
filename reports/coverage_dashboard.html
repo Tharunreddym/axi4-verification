@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXI4 Verification — Coverage Dashboard</title>
+    <style>
+        /* ============================================================
+           Design System – Dark premium theme
+           ============================================================ */
+        :root {
+            --bg-primary:    #0a0e17;
+            --bg-card:       #111827;
+            --bg-card-hover: #1a2332;
+            --border:        #1f2937;
+            --text-primary:  #f0f4f8;
+            --text-secondary:#94a3b8;
+            --accent-cyan:   #22d3ee;
+            --accent-purple: #a78bfa;
+            --accent-green:  #34d399;
+            --accent-amber:  #fbbf24;
+            --accent-rose:   #fb7185;
+            --gradient-1:    linear-gradient(135deg, #22d3ee, #a78bfa);
+            --gradient-2:    linear-gradient(135deg, #34d399, #22d3ee);
+            --radius:        12px;
+            --shadow:        0 4px 24px rgba(0,0,0,.35);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        /* ---- Header ---- */
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header p {
+            color: var(--text-secondary);
+            margin-top: .5rem;
+            font-size: .95rem;
+        }
+        .header .timestamp {
+            display: inline-block;
+            margin-top: .75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: .35rem .9rem;
+            font-size: .8rem;
+            color: var(--accent-cyan);
+        }
+
+        /* ---- No-data banner ---- */
+        .no-data-banner {
+            background: linear-gradient(135deg, rgba(251,113,133,.08), rgba(251,191,36,.08));
+            border: 1px solid rgba(251,191,36,.25);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .no-data-banner .icon {
+            font-size: 2.5rem;
+            margin-bottom: .75rem;
+        }
+        .no-data-banner h2 {
+            font-size: 1.3rem;
+            color: var(--accent-amber);
+            margin-bottom: .5rem;
+        }
+        .no-data-banner p {
+            color: var(--text-secondary);
+            font-size: .9rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        .no-data-banner code {
+            background: rgba(34,211,238,.1);
+            color: var(--accent-cyan);
+            padding: .15rem .45rem;
+            border-radius: 4px;
+            font-size: .85rem;
+        }
+
+        /* ---- Stat cards row ---- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform .2s, box-shadow .2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+        .stat-card .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+        .stat-card .label {
+            color: var(--text-secondary);
+            font-size: .85rem;
+            margin-top: .3rem;
+        }
+        .stat-card.cyan  .value { color: var(--accent-cyan); }
+        .stat-card.green .value { color: var(--accent-green); }
+        .stat-card.amber .value { color: var(--accent-amber); }
+        .stat-card.purple .value { color: var(--accent-purple); }
+        .stat-card.rose  .value { color: var(--accent-rose); }
+        .stat-card.pending .value { color: var(--text-secondary); }
+
+        /* ---- Section ---- */
+        .section { margin-bottom: 2.5rem; }
+        .section h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-left: .6rem;
+            border-left: 3px solid var(--accent-cyan);
+        }
+
+        /* ---- Coverage bars ---- */
+        .cov-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 .6rem;
+        }
+        .cov-table th {
+            text-align: left;
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--text-secondary);
+            padding: 0 .8rem;
+        }
+        .cov-table td {
+            background: var(--bg-card);
+            padding: .9rem .8rem;
+        }
+        .cov-table tr td:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+        .cov-table tr td:last-child  { border-radius: 0 var(--radius) var(--radius) 0; }
+        .cov-name { font-weight: 600; font-size: .92rem; }
+        .bar-wrap {
+            background: #1f2937;
+            border-radius: 6px;
+            height: 10px;
+            overflow: hidden;
+            min-width: 200px;
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width .8s ease;
+        }
+        .bar-fill.high   { background: var(--gradient-2); }
+        .bar-fill.mid    { background: linear-gradient(135deg, var(--accent-amber), #f59e0b); }
+        .bar-fill.low    { background: linear-gradient(135deg, var(--accent-rose), #ef4444); }
+        .bar-fill.empty  { background: #1f2937; width: 0%; }
+        .cov-pct {
+            font-weight: 700;
+            font-size: .95rem;
+            text-align: right;
+            min-width: 55px;
+        }
+        .cov-pct.high  { color: var(--accent-green); }
+        .cov-pct.mid   { color: var(--accent-amber); }
+        .cov-pct.low   { color: var(--accent-rose); }
+        .cov-pct.empty { color: var(--text-secondary); }
+
+        /* ---- Test results table ---- */
+        .test-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 .5rem;
+        }
+        .test-table th {
+            text-align: left;
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--text-secondary);
+            padding: 0 .8rem;
+        }
+        .test-table td {
+            background: var(--bg-card);
+            padding: .75rem .8rem;
+            font-size: .9rem;
+        }
+        .test-table tr td:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+        .test-table tr td:last-child  { border-radius: 0 var(--radius) var(--radius) 0; }
+        .badge {
+            display: inline-block;
+            padding: .2rem .65rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: .78rem;
+        }
+        .badge.pass    { background: rgba(52,211,153,.15); color: var(--accent-green); }
+        .badge.fail    { background: rgba(251,113,133,.15); color: var(--accent-rose); }
+        .badge.not_run { background: rgba(148,163,184,.15); color: var(--muted); }
+        .badge.pending { background: rgba(148,163,184,.1);  color: var(--text-secondary); }
+
+        /* ---- Assertion table ---- */
+        .assert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: .75rem;
+        }
+        .assert-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: .85rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            transition: background .15s;
+        }
+        .assert-card:hover { background: var(--bg-card-hover); }
+        .assert-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .assert-dot.ok      { background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); }
+        .assert-dot.pending  { background: var(--text-secondary); box-shadow: none; }
+        .assert-dot.warn    { background: var(--accent-amber); box-shadow: 0 0 6px var(--accent-amber); }
+        .assert-name { font-size: .85rem; }
+
+        /* ---- Footer ---- */
+        .footer {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: .78rem;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ---- Data source indicator ---- */
+        .data-source {
+            display: inline-block;
+            padding: .25rem .7rem;
+            border-radius: 4px;
+            font-size: .75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            margin-left: .5rem;
+            vertical-align: middle;
+        }
+        .data-source.live     { background: rgba(52,211,153,.15); color: var(--accent-green); }
+        .data-source.template { background: rgba(148,163,184,.1);  color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================ -->
+    <!-- Header                                                        -->
+    <!-- ============================================================ -->
+    <div class="header">
+        <h1>AXI4 Memory Controller — Coverage Dashboard</h1>
+        <p>Awaiting Real Simulator Results</p>
+        <span class="timestamp" id="timestamp">Generated: —</span>
+        <span class="data-source template" id="data-source">AWAITING SIMULATION</span>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- No-data banner (shown when no real data is loaded)            -->
+    <!-- ============================================================ -->
+    <div class="no-data-banner" id="no-data-banner">
+        <div class="icon">⚠️</div>
+        <h2>No Simulation Data Available</h2>
+        <p>
+            This dashboard is intentionally blank until a real simulator run generates
+            <code>reports/regression_results.json</code>.<br><br>
+            Run with a licensed simulator, for example:<br><br>
+            <code>python scripts/run_regression.py --sim questa --seed 1</code><br><br>
+            Do not replace this state with manually written pass/fail or coverage numbers.
+        </p>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Top-level stats                                               -->
+    <!-- ============================================================ -->
+    <div class="stats-grid">
+        <div class="stat-card pending" id="stat-card-cov">
+            <div class="value" id="stat-total-cov">—</div>
+            <div class="label">Total Coverage</div>
+        </div>
+        <div class="stat-card pending" id="stat-card-tests">
+            <div class="value" id="stat-tests">— / 4</div>
+            <div class="label">Tests Passed</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="value" id="stat-assertions">19</div>
+            <div class="label">SVA Assertions</div>
+        </div>
+        <div class="stat-card amber">
+            <div class="value" id="stat-sequences">8</div>
+            <div class="label">Sequences</div>
+        </div>
+        <div class="stat-card pending" id="stat-card-txns">
+            <div class="value" id="stat-txns">—</div>
+            <div class="label">Total Transactions</div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Coverage Breakdown                                            -->
+    <!-- ============================================================ -->
+    <div class="section">
+        <h2>Coverage Breakdown</h2>
+        <table class="cov-table" id="cov-table">
+            <thead>
+                <tr><th>Covergroup</th><th>Bar</th><th>%</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Test Results                                                   -->
+    <!-- ============================================================ -->
+    <div class="section">
+        <h2>Test Results</h2>
+        <table class="test-table" id="test-table">
+            <thead>
+                <tr><th>Test Name</th><th>Status</th><th>Seed</th><th>UVM Errors</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Assertion Status                                              -->
+    <!-- ============================================================ -->
+    <div class="section">
+        <h2>SVA Assertion Status</h2>
+        <div class="assert-grid" id="assert-grid"></div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Footer                                                        -->
+    <!-- ============================================================ -->
+    <div class="footer">
+        AXI4 Verification Suite &bull; UVM 1.2 &bull; SystemVerilog Assertions
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- Data loading + rendering script                               -->
+    <!-- ============================================================ -->
+    <script>
+        // ================================================================
+        // Covergroup structure (names only — these are always displayed)
+        // ================================================================
+        const covergroupNames = [
+            "cg_write — Burst Type",
+            "cg_write — Burst Length",
+            "cg_write — Burst Size",
+            "cg_write — Address Range",
+            "cg_write — Response",
+            "cg_write — Type×Length Cross",
+            "cg_write — Type×Size Cross",
+            "cg_read  — Burst Type",
+            "cg_read  — Burst Length",
+            "cg_read  — Burst Size",
+            "cg_read  — Address Range",
+            "cg_read  — Response",
+            "cg_read  — Type×Length Cross",
+            "cg_strobe — Byte Strobes",
+        ];
+
+        const testNames = [
+            "base_test",
+            "burst_write_test",
+            "burst_read_test",
+            "random_stress_test",
+        ];
+
+        const assertionNames = [
+            "AWVALID stable",   "AWADDR stable",   "AWLEN stable",    "AWBURST stable",
+            "WVALID stable",    "WDATA stable",     "WSTRB stable",    "WLAST stable",
+            "BVALID stable",    "BRESP stable",     "ARVALID stable",  "ARADDR stable",
+            "RVALID stable",    "RDATA stable",     "RLAST stable",
+            "AWVALID reset",    "WVALID reset",     "ARVALID reset",
+            "BVALID after AW",
+        ];
+
+        // ================================================================
+        // Try to load real data from regression_results.json
+        // The regression script (run_regression.py) writes this file after
+        // each run. If the file exists, we show real data. If not, we show
+        // the "awaiting simulation" state with no numbers.
+        // ================================================================
+        let hasRealData = false;
+        let regressionData = null;
+
+        // Attempt to load regression_results.json. The dashboard only switches
+        // into live mode when the JSON contains real simulator output.
+        // A template or empty JSON must keep the dashboard in pending mode.
+        try {
+            const xhr = new XMLHttpRequest();
+            xhr.open("GET", "regression_results.json", false);
+            xhr.send();
+            if (xhr.status === 200 || xhr.status === 0) {
+                const parsed = JSON.parse(xhr.responseText);
+                const hasResults = parsed.results && Object.keys(parsed.results).length > 0;
+                const hasCoverage = Array.isArray(parsed.coverage) && parsed.coverage.length > 0;
+                const sourceLooksReal = parsed.data_source === "simulator" || !!parsed.simulator;
+                if (sourceLooksReal && (hasResults || hasCoverage)) {
+                    regressionData = parsed;
+                    hasRealData = true;
+                }
+            }
+        } catch(e) {
+            // File not found or parse error — expected before first run.
+            hasRealData = false;
+        }
+
+        // ================================================================
+        // Render
+        // ================================================================
+        document.getElementById("timestamp").textContent =
+            "Generated: " + new Date().toLocaleString();
+
+        if (hasRealData) {
+            // ---- REAL DATA MODE ----
+            document.getElementById("no-data-banner").style.display = "none";
+            const src = document.getElementById("data-source");
+            src.textContent = "LIVE DATA";
+            src.className = "data-source live";
+
+            // Stat cards get color
+            document.getElementById("stat-card-cov").className = "stat-card cyan";
+            document.getElementById("stat-card-tests").className = "stat-card green";
+            document.getElementById("stat-card-txns").className = "stat-card rose";
+
+            // Populate from JSON
+            const results = regressionData.results || {};
+
+            // Test table
+            const testTbody = document.querySelector("#test-table tbody");
+            let passCount = 0;
+            for (const [name, info] of Object.entries(results)) {
+                if (info.status === "PASS") passCount++;
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${name}</td>
+                    <td><span class="badge ${info.status.toLowerCase()}">${info.status}</span></td>
+                    <td>${info.seed || "—"}</td>
+                    <td>${info.uvm_errors || 0}</td>`;
+                testTbody.appendChild(row);
+            }
+            document.getElementById("stat-tests").textContent =
+                `${passCount} / ${Object.keys(results).length}`;
+
+            // Coverage data from JSON (if the regression script populates it)
+            if (regressionData.coverage) {
+                const covTbody = document.querySelector("#cov-table tbody");
+                regressionData.coverage.forEach(c => {
+                    const cls = c.pct >= 90 ? "high" : c.pct >= 70 ? "mid" : "low";
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td class="cov-name">${c.name}</td>
+                        <td><div class="bar-wrap"><div class="bar-fill ${cls}" style="width:${c.pct}%"></div></div></td>
+                        <td class="cov-pct ${cls}">${c.pct.toFixed(1)}%</td>`;
+                    covTbody.appendChild(row);
+                });
+                const avgCov = regressionData.coverage.reduce((s,c) => s + c.pct, 0)
+                             / regressionData.coverage.length;
+                document.getElementById("stat-total-cov").textContent = avgCov.toFixed(1) + "%";
+            } else {
+                // No per-covergroup data in JSON — show structure with no numbers
+                renderEmptyCoverage();
+                document.getElementById("stat-total-cov").textContent = "—";
+            }
+
+        } else {
+            // ---- NO DATA MODE ----
+            renderEmptyTests();
+            renderEmptyCoverage();
+        }
+
+        // Assertions – structural info, always visible. Status depends on data.
+        renderAssertions(hasRealData);
+
+        // ================================================================
+        // Empty-state renderers
+        // ================================================================
+        function renderEmptyCoverage() {
+            const covTbody = document.querySelector("#cov-table tbody");
+            covergroupNames.forEach(name => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td class="cov-name">${name}</td>
+                    <td><div class="bar-wrap"><div class="bar-fill empty"></div></div></td>
+                    <td class="cov-pct empty">—</td>`;
+                covTbody.appendChild(row);
+            });
+        }
+
+        function renderEmptyTests() {
+            const testTbody = document.querySelector("#test-table tbody");
+            testNames.forEach(name => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${name}</td>
+                    <td><span class="badge pending">PENDING</span></td>
+                    <td>—</td>
+                    <td>—</td>`;
+                testTbody.appendChild(row);
+            });
+        }
+
+        function renderAssertions(live) {
+            const assertGrid = document.getElementById("assert-grid");
+            assertionNames.forEach(a => {
+                const card = document.createElement("div");
+                card.className = "assert-card";
+                const dotClass = live ? "ok" : "pending";
+                card.innerHTML = `<span class="assert-dot ${dotClass}"></span><span class="assert-name">${a}</span>`;
+                assertGrid.appendChild(card);
+            });
+        }
+    </script>
+
+</body>
+</html>

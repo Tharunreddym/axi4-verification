@@ -1,0 +1,10 @@
+{
+  "data_source": "pending",
+  "timestamp": null,
+  "simulator": null,
+  "seed": null,
+  "results": {},
+  "coverage": null,
+  "coverage_summary": null,
+  "notes": "Template only. No simulator run has been captured in this repository yet. Run scripts/run_regression.py on VCS, Questa, or Xcelium to generate reports/regression_results.json from real simulation logs."
+}
