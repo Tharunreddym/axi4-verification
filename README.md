@@ -331,3 +331,10 @@ logs/
 | Real functional coverage summaries | Included in logs and `reports/regression_results.json` |
 | Debugged simulator failure story | Included in `docs/debug_story_burst_read_seed1.md` |
 ---
+
+
+## Independent AXI4 Path Low-Power Extension
+
+The low_power/ directory adds a separate AXI4 slave variant with independently clock-gated read and write FSMs. ARVALID and AWVALID/WVALID wake their respective paths; response backpressure keeps the corresponding path awake until the transaction drains.
+
+Run make -C low_power test. The original baseline RTL and UVM regression remain unchanged. The added variant is scoped to one outstanding read and one outstanding write path, FIXED/INCR burst addressing, and the existing 32-bit byte-addressable memory behavior. ICGs are behavioral latch-based models pending library-cell integration and timing analysis; no physical power savings are claimed.
